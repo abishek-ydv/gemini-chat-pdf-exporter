@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gemini Chat PDF Exporter</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="popup-shell">
+      <header class="header">
+        <picture class="brand-icon">
+          <source media="(prefers-color-scheme: light)" srcset="icon-gemini-light.png">
+          <img src="icon-gemini-dark.png" alt="" width="44" height="44">
+        </picture>
+        <div>
+          <p class="eyebrow">Gemini export</p>
+          <h1>Chat to PDF</h1>
+        </div>
+        <span class="status-dot" aria-hidden="true"></span>
+      </header>
+
+      <form id="exportForm" class="controls">
+        <fieldset class="section">
+          <legend>Content</legend>
+          <label class="field">
+            <span>Include</span>
+            <select id="includeMode" name="includeMode">
+              <option value="both">Questions and replies</option>
+              <option value="assistant">Gemini replies only</option>
+              <option value="user">User questions only</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Capture</span>
+            <select id="captureMode" name="captureMode">
+              <option value="fast">Fast adaptive</option>
+              <option value="balanced">Balanced</option>
+              <option value="thorough">Thorough</option>
+              <option value="visible">Visible only</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset class="section">
+          <legend>Appearance</legend>
+          <label class="field">
+            <span>Layout</span>
+            <select id="layout" name="layout">
+              <option value="chat">Chat bubbles</option>
+              <option value="document">Document</option>
+              <option value="icon-chat">Icon chat</option>
+              <option value="icon-document">Icon document</option>
+              <option value="compact">Transcript</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>PDF flow</span>
+            <select id="flowMode" name="flowMode">
+              <option value="compact">Compact pages</option>
+              <option value="readable">Readable pages</option>
+            </select>
+          </label>
+
+          <div class="grid">
+            <label class="field">
+              <span>Theme</span>
+              <select id="theme" name="theme">
+                <option value="dark">Dark</option>
+                <option value="midnight">Midnight</option>
+                <option value="system">System</option>
+                <option value="clean">Clean</option>
+                <option value="ink">Ink</option>
+                <option value="warm">Warm</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Page</span>
+              <select id="pageSize" name="pageSize">
+                <option value="A4">A4</option>
+                <option value="Letter">Letter</option>
+                <option value="Single">Single page</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="range-field">
+            <span>Text size <output id="fontSizeValue" for="fontSize">15px</output></span>
+            <input id="fontSize" name="fontSize" type="range" min="12" max="20" value="15">
+          </label>
+        </fieldset>
+
+        <fieldset class="section checks" aria-label="Export options">
+          <legend>Options</legend>
+          <div class="check-grid">
+            <label>
+              <input id="includeImages" name="includeImages" type="checkbox" checked>
+              <span>Images</span>
+            </label>
+            <label>
+              <input id="showMeta" name="showMeta" type="checkbox" checked>
+              <span>Title and source</span>
+            </label>
+            <label>
+              <input id="loadFullHistory" name="loadFullHistory" type="checkbox" checked>
+              <span>Full chat</span>
+            </label>
+            <label>
+              <input id="autoPrint" name="autoPrint" type="checkbox" checked>
+              <span>Auto print</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <button id="exportButton" class="primary-button" type="submit">
+          <span aria-hidden="true">PDF</span>
+          <span>Create export</span>
+        </button>
+      </form>
+
+      <section id="jobPanel" class="job-panel" hidden>
+        <div class="job-head">
+          <span id="jobPhase">Waiting</span>
+          <strong id="jobPercent">0%</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <span id="progressFill"></span>
+        </div>
+        <p id="jobDetail">No export is running.</p>
+        <button id="openExportButton" class="secondary-button" type="button" hidden>Open latest export</button>
+      </section>
+
+      <p id="status" class="status" role="status">Open a Gemini chat, then export it from here.</p>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gemini Chat Export</title>
+    <link rel="stylesheet" href="export.css">
+  </head>
+  <body>
+    <header class="export-toolbar" aria-label="Export actions">
+      <div class="preview-brand">
+        <picture class="preview-icon">
+          <source media="(prefers-color-scheme: light)" srcset="icon-gemini-light.png">
+          <img src="icon-gemini-dark.png" alt="" width="30" height="30">
+        </picture>
+        <p class="eyebrow">Preview</p>
+        <h1>Gemini Chat Export</h1>
+      </div>
+      <form id="styleForm" class="style-controls" aria-label="Print appearance">
+        <label>
+          <span>Layout</span>
+          <select id="styleLayout" name="layout">
+            <option value="chat">Chat</option>
+            <option value="document">Document</option>
+            <option value="icon-chat">Icon chat</option>
+            <option value="icon-document">Icon document</option>
+            <option value="compact">Transcript</option>
+          </select>
+        </label>
+        <label>
+          <span>Flow</span>
+          <select id="styleFlow" name="flowMode">
+            <option value="compact">Compact</option>
+            <option value="readable">Readable</option>
+          </select>
+        </label>
+        <label>
+          <span>Theme</span>
+          <select id="styleTheme" name="theme">
+            <option value="dark">Dark</option>
+            <option value="midnight">Midnight</option>
+            <option value="system">System</option>
+            <option value="clean">Clean</option>
+            <option value="ink">Ink</option>
+            <option value="warm">Warm</option>
+          </select>
+        </label>
+        <label>
+          <span>Text <output id="styleFontSizeValue" for="styleFontSize">15px</output></span>
+          <input id="styleFontSize" name="fontSize" type="range" min="11" max="20" value="15">
+        </label>
+        <label>
+          <span>Margin <output id="styleMarginValue" for="styleMargin">14mm</output></span>
+          <input id="styleMargin" name="printMargin" type="range" min="10" max="24" value="14">
+        </label>
+        <label>
+          <span>Page</span>
+          <select id="stylePageSize" name="pageSize">
+            <option value="A4">A4</option>
+            <option value="Letter">Letter</option>
+            <option value="Single">Single page</option>
+          </select>
+        </label>
+      </form>
+      <div class="toolbar-actions">
+        <button id="resetButton" class="secondary-toolbar-button" type="button">Reset</button>
+        <button id="printButton" type="button">Save as PDF</button>
+      </div>
+    </header>
+
+    <main id="exportRoot" class="export-root" aria-live="polite">
+      <section class="sheet loading">
+        <h2>Preparing export...</h2>
+      </section>
+    </main>
+
+    <script src="export.js"></script>
+  </body>
+</html>
