@@ -1546,12 +1546,128 @@
   }
 
   function getConversationTitle(root) {
-    const heading = root.querySelector("h1, [role='heading']");
-    const headingText = heading ? normalizeText(heading.innerText || heading.textContent || "") : "";
-    if (headingText && headingText.length < 140) return headingText;
+    const candidates = [
+      getDocumentTitleCandidate(),
+      ...getCurrentConversationLinkTitles(),
+      ...getTitleCandidateTexts(root),
+      ...getTitleCandidateTexts(document.body)
+    ];
 
-    const title = normalizeText(document.title.replace(/\s*-\s*Gemini\s*$/i, ""));
-    return title || "Gemini conversation";
+    const seen = new Set();
+    for (const candidate of candidates) {
+      const title = cleanConversationTitle(candidate);
+      const key = title.toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      if (isUsableConversationTitle(title)) return title;
+    }
+
+    return "Gemini conversation";
+  }
+
+  function getDocumentTitleCandidate() {
+    return normalizeText(document.title)
+      .replace(/\s*[-|]\s*(Google\s*)?Gemini\s*$/i, "")
+      .replace(/^\s*(Google\s*)?Gemini\s*[-|]\s*/i, "");
+  }
+
+  function getCurrentConversationLinkTitles() {
+    const currentPath = normalizeGeminiPath(location.href);
+    if (!currentPath) return [];
+
+    return queryAllSafe(document, "a[href]")
+      .filter((link) => normalizeGeminiPath(link.href) === currentPath)
+      .flatMap(getElementTextCandidates);
+  }
+
+  function getTitleCandidateTexts(root) {
+    if (!root) return [];
+
+    const selectors = [
+      "[aria-current='page']",
+      "[aria-selected='true']",
+      "[data-active='true']",
+      "[data-selected='true']",
+      "[data-test-id*='conversation-title']",
+      "[data-testid*='conversation-title']",
+      "[data-test-id*='chat-title']",
+      "[data-testid*='chat-title']",
+      "[class*='conversation-title']",
+      "[class*='conversation-name']",
+      "[class*='chat-title']",
+      "[class*='chat-name']",
+      "h1",
+      "[role='heading']"
+    ].join(",");
+
+    return queryAllSafe(root, selectors)
+      .filter(isVisibleElement)
+      .flatMap(getElementTextCandidates);
+  }
+
+  function getElementTextCandidates(element) {
+    const values = [
+      element.innerText,
+      element.textContent,
+      element.getAttribute("aria-label"),
+      element.getAttribute("title")
+    ];
+
+    const candidates = [];
+    for (const value of values) {
+      const text = normalizeText(value);
+      if (!text) continue;
+      candidates.push(...text.split(/\n+/));
+      candidates.push(text);
+    }
+
+    return candidates;
+  }
+
+  function cleanConversationTitle(text) {
+    return normalizeText(text)
+      .replace(/\s+/g, " ")
+      .replace(/\s*[-|]\s*(Google\s*)?Gemini\s*$/i, "")
+      .replace(/^\s*(conversation|chat)\s+title[:\s-]*/i, "")
+      .replace(/^\s*current\s+(conversation|chat)[:\s-]*/i, "")
+      .replace(/^\s*(more options|rename)(\s+for)?[:\s-]*/i, "")
+      .replace(/\s+(more options|rename|delete|archive)\s*$/i, "")
+      .trim();
+  }
+
+  function isUsableConversationTitle(title) {
+    if (!title || title.length > 140) return false;
+    if (/^https?:\/\//i.test(title)) return false;
+
+    const genericLabels = new Set([
+      "chat",
+      "chats",
+      "gemini",
+      "google gemini",
+      "new chat",
+      "new conversation",
+      "recent",
+      "recent chats",
+      "settings",
+      "menu",
+      "main menu",
+      "open menu",
+      "side panel",
+      "gemini chat export",
+      "pdf export"
+    ]);
+
+    return !genericLabels.has(title.toLowerCase());
+  }
+
+  function normalizeGeminiPath(url) {
+    try {
+      const parsed = new URL(url, location.href);
+      if (parsed.origin !== location.origin) return "";
+      return parsed.pathname.replace(/\/+$/, "") || "/";
+    } catch (error) {
+      return "";
+    }
   }
 
   function normalizeText(text) {

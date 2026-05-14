@@ -1,8 +1,8 @@
 :root {
   color-scheme: light dark;
-  --export-font-size: 15px;
-  --print-padding: 14mm;
-  --print-block-padding: 14mm;
+  --export-font-size: 14px;
+  --print-padding: 10mm;
+  --print-block-padding: 10mm;
   --page-break-margin: 0mm;
   --page-min-height: 297mm;
   --page-bg: #edf1f4;
@@ -61,7 +61,7 @@ body {
   background: var(--page-bg);
   color: var(--text);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: var(--export-font-size);
+  font-size: 15px;
   line-height: 1.55;
 }
 
@@ -72,12 +72,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  min-height: 82px;
-  padding: 12px 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+  min-height: 88px;
+  padding: 14px 30px;
   border-bottom: 1px solid var(--border);
-  background: var(--toolbar-bg);
-  backdrop-filter: blur(14px);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--toolbar-bg) 88%, var(--accent) 12%), var(--toolbar-bg));
+  box-shadow: 0 12px 30px rgba(8, 14, 20, 0.16);
+  backdrop-filter: blur(16px);
+  font-size: 13px;
+  line-height: 1.2;
 }
 
 .export-toolbar h1,
@@ -87,10 +92,11 @@ body {
 
 .preview-brand {
   display: grid;
-  grid-template-columns: 34px 1fr;
-  column-gap: 10px;
+  grid-template-columns: 38px minmax(0, 1fr);
+  column-gap: 12px;
   align-items: center;
-  min-width: 210px;
+  min-width: 245px;
+  padding-right: 2px;
 }
 
 .preview-brand .eyebrow,
@@ -100,31 +106,33 @@ body {
 
 .preview-icon {
   grid-row: 1 / span 2;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
+  display: block;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--control-bg);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
 }
 
 .preview-icon img {
   display: block;
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 
 .export-toolbar h1 {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.2;
   letter-spacing: 0;
 }
 
 .eyebrow {
   color: var(--accent);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -133,13 +141,20 @@ body {
 .toolbar-actions {
   display: flex;
   align-items: center;
+  align-self: end;
   gap: 10px;
 }
 
 .style-controls {
   display: grid;
-  grid-template-columns: repeat(6, minmax(86px, 1fr));
-  gap: 8px;
+  grid-template-columns:
+    minmax(150px, 1.2fr)
+    minmax(104px, 0.72fr)
+    minmax(118px, 0.85fr)
+    minmax(130px, 0.95fr)
+    minmax(130px, 0.95fr)
+    minmax(118px, 0.82fr);
+  gap: 10px;
   flex: 1 1 760px;
   align-items: end;
 }
@@ -158,6 +173,7 @@ body {
   color: var(--muted);
   font-size: 10px;
   font-weight: 800;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 
@@ -167,30 +183,187 @@ body {
 }
 
 .style-controls select {
-  min-height: 32px;
+  min-height: 40px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--control-bg);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%),
+    linear-gradient(to bottom, transparent 15%, var(--border) 15%, var(--border) 85%, transparent 85%);
+  background-position:
+    calc(100% - 18px) calc(50% - 2px),
+    calc(100% - 13px) calc(50% - 2px),
+    calc(100% - 38px) 50%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px, 5px 5px, 1px 24px;
+  color: var(--text);
+  font: 700 13px/1.2 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 0 42px 0 12px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 8%, transparent);
+}
+
+.style-controls select::-ms-expand {
+  display: none;
+}
+
+.style-controls select:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.style-controls select:focus-visible,
+.style-controls input[type="range"]:focus-visible,
+button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  outline-offset: 2px;
+}
+
+.style-controls option {
   background: var(--control-bg);
   color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  padding: 0 8px;
+  font-size: 13px;
+}
+
+.native-select {
+  display: none;
+}
+
+.custom-select {
+  position: relative;
+  min-width: 0;
+}
+
+.custom-select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--control-bg) 92%, #ffffff 8%), var(--control-bg));
+  color: var(--text);
+  cursor: pointer;
+  font: 800 13px/1.2 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-align: left;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 9%, transparent),
+    0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+}
+
+.custom-select-button:hover,
+.custom-select.is-open .custom-select-button {
+  border-color: color-mix(in srgb, var(--accent) 58%, var(--border));
+  filter: none;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 9%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.custom-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-select-arrow {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+}
+
+.custom-select-arrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 160ms ease;
+}
+
+.custom-select.is-open .custom-select-arrow::before {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.custom-select-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 3px;
+  max-height: 260px;
+  overflow: auto;
+  padding: 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--control-bg) 94%, var(--accent) 6%), var(--control-bg));
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+}
+
+.custom-select-menu[hidden] {
+  display: none;
+}
+
+.custom-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: 750 13px/1.2 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-align: left;
+  box-shadow: none;
+}
+
+.custom-select-option:hover,
+.custom-select-option:focus-visible {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text);
+  outline: none;
+  filter: none;
+}
+
+.custom-select-option.is-selected {
+  background: color-mix(in srgb, var(--accent) 24%, var(--control-bg));
+  color: var(--text);
 }
 
 .style-controls input[type="range"] {
+  height: 40px;
+  margin: 0;
   accent-color: var(--accent);
 }
 
 button {
-  min-height: 38px;
-  padding: 0 14px;
+  min-height: 48px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 8px;
-  background: var(--accent);
+  border-radius: 10px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 92%, #ffffff 8%), var(--accent));
   color: var(--button-text);
   cursor: pointer;
-  font: inherit;
-  font-weight: 800;
+  font: 900 13px/1.1 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  box-shadow: 0 10px 20px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 button:hover {
@@ -201,6 +374,7 @@ button:hover {
   border: 1px solid var(--border);
   background: var(--control-bg);
   color: var(--text);
+  box-shadow: none;
 }
 
 .export-root {
@@ -215,6 +389,7 @@ button:hover {
   border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: var(--shadow);
+  font-size: var(--export-font-size);
 }
 
 .loading h2 {
@@ -367,7 +542,8 @@ button:hover {
 }
 
 .layout-icon-chat .messages,
-.layout-icon-document .messages {
+.layout-icon-document .messages,
+.layout-icon-transcript .messages {
   gap: 16px;
 }
 
@@ -423,7 +599,8 @@ button:hover {
   border-left: 3px solid var(--border);
 }
 
-.layout-compact .messages {
+.layout-compact .messages,
+.layout-icon-transcript .messages {
   gap: 10px;
 }
 
@@ -437,6 +614,22 @@ button:hover {
 
 .layout-compact .message-label {
   padding-top: 2px;
+}
+
+.layout-icon-transcript .message {
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.layout-icon-transcript .message:last-child {
+  border-bottom: 0;
+}
+
+.layout-icon-transcript .message-label {
+  padding-top: 0;
 }
 
 .flow-compact .messages {
@@ -453,17 +646,25 @@ button:hover {
   padding: 10px 12px;
 }
 
-.flow-compact.layout-document .message {
+.flow-compact.layout-document .message,
+.flow-compact.layout-icon-document .message {
   padding-bottom: 10px;
 }
 
-.flow-compact.layout-document .message-body {
+.flow-compact.layout-document .message-body,
+.flow-compact.layout-icon-document .message-body {
   padding-left: 10px;
 }
 
 .flow-compact.layout-compact .message {
   grid-template-columns: 76px 1fr;
   gap: 10px;
+  padding-bottom: 7px;
+}
+
+.flow-compact.layout-icon-transcript .message {
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 8px;
   padding-bottom: 7px;
 }
 
@@ -783,7 +984,8 @@ button:hover {
     max-width: 100%;
   }
 
-  .layout-compact .message {
+  .layout-compact .message,
+  .layout-icon-transcript .message {
     grid-template-columns: 1fr;
     gap: 6px;
   }
@@ -886,7 +1088,8 @@ button:hover {
   }
 
   .layout-icon-chat .message,
-  .layout-icon-document .message {
+  .layout-icon-document .message,
+  .layout-icon-transcript .message {
     display: grid;
     margin-bottom: 12px;
   }
@@ -926,12 +1129,19 @@ button:hover {
     padding-bottom: 12px;
   }
 
+  .layout-icon-transcript .message {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+
   .layout-icon-document .message-body {
     padding-left: 10px;
   }
 
   .layout-icon-chat .message-label,
-  .layout-icon-document .message-label {
+  .layout-icon-document .message-label,
+  .layout-icon-transcript .message-label {
     margin-bottom: 0;
   }
 
@@ -945,11 +1155,13 @@ button:hover {
     height: 20px;
   }
 
-  .layout-compact .message {
+  .layout-compact .message,
+  .layout-icon-transcript .message {
     padding-bottom: 8px;
   }
 
-  .layout-compact .message-label {
+  .layout-compact .message-label,
+  .layout-icon-transcript .message-label {
     padding-top: 0;
   }
 
@@ -991,12 +1203,14 @@ button:hover {
 
   .flow-compact.layout-document .message,
   .flow-compact.layout-icon-document .message,
-  .flow-compact.layout-compact .message {
+  .flow-compact.layout-compact .message,
+  .flow-compact.layout-icon-transcript .message {
     padding-bottom: 5px;
   }
 
   .flow-compact.layout-icon-chat .message,
-  .flow-compact.layout-icon-document .message {
+  .flow-compact.layout-icon-document .message,
+  .flow-compact.layout-icon-transcript .message {
     gap: 6px;
     margin-bottom: 7px;
   }

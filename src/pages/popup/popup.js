@@ -1,19 +1,23 @@
 const CURRENT_JOB_KEY = "geminiExporterCurrentJob";
-const THEME_DEFAULT_VERSION = 1;
+const THEME_DEFAULT_VERSION = 2;
+const LAYOUT_DEFAULT_VERSION = 1;
+const APPEARANCE_DEFAULT_VERSION = 1;
 
 const DEFAULT_OPTIONS = {
   includeMode: "both",
-  layout: "chat",
+  layout: "icon-transcript",
   flowMode: "compact",
   captureMode: "fast",
-  theme: "dark",
+  theme: "ink",
   pageSize: "A4",
-  fontSize: 15,
+  fontSize: 14,
   includeImages: true,
   showMeta: true,
   loadFullHistory: true,
   autoPrint: true,
-  themeDefaultVersion: THEME_DEFAULT_VERSION
+  themeDefaultVersion: THEME_DEFAULT_VERSION,
+  layoutDefaultVersion: LAYOUT_DEFAULT_VERSION,
+  appearanceDefaultVersion: APPEARANCE_DEFAULT_VERSION
 };
 
 const form = document.getElementById("exportForm");
@@ -55,9 +59,29 @@ async function restoreOptions() {
     const saved = await storageGet("geminiExporterOptions");
     const savedOptions = saved.geminiExporterOptions || {};
     const options = { ...DEFAULT_OPTIONS, ...savedOptions };
+    let shouldPersistOptions = false;
+
     if (savedOptions.themeDefaultVersion !== THEME_DEFAULT_VERSION) {
-      options.theme = "dark";
+      options.theme = DEFAULT_OPTIONS.theme;
       options.themeDefaultVersion = THEME_DEFAULT_VERSION;
+      shouldPersistOptions = true;
+    }
+
+    if (savedOptions.layoutDefaultVersion !== LAYOUT_DEFAULT_VERSION) {
+      options.layout = DEFAULT_OPTIONS.layout;
+      options.layoutDefaultVersion = LAYOUT_DEFAULT_VERSION;
+      shouldPersistOptions = true;
+    }
+
+    if (savedOptions.appearanceDefaultVersion !== APPEARANCE_DEFAULT_VERSION) {
+      if (savedOptions.fontSize == null || Number(savedOptions.fontSize) === 15) {
+        options.fontSize = DEFAULT_OPTIONS.fontSize;
+      }
+      options.appearanceDefaultVersion = APPEARANCE_DEFAULT_VERSION;
+      shouldPersistOptions = true;
+    }
+
+    if (shouldPersistOptions) {
       await storageSet({ geminiExporterOptions: options });
     }
 
@@ -132,7 +156,9 @@ function readOptions() {
     showMeta: form.elements.showMeta.checked,
     loadFullHistory,
     autoPrint: form.elements.autoPrint.checked,
-    themeDefaultVersion: THEME_DEFAULT_VERSION
+    themeDefaultVersion: THEME_DEFAULT_VERSION,
+    layoutDefaultVersion: LAYOUT_DEFAULT_VERSION,
+    appearanceDefaultVersion: APPEARANCE_DEFAULT_VERSION
   };
 }
 

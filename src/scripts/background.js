@@ -1,5 +1,7 @@
 const CURRENT_JOB_KEY = "geminiExporterCurrentJob";
 const EXPORT_PREFIX = "geminiExport:";
+const CONTENT_SCRIPT_PATH = "src/scripts/content.js";
+const EXPORT_PAGE_PATH = "src/pages/export/export.html";
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "GEMINI_EXPORTER_START_EXPORT") {
@@ -134,7 +136,7 @@ async function failExportJob(jobId, error) {
 async function openExportTab(exportId) {
   if (!exportId) throw new Error("No export id was provided.");
 
-  const url = chrome.runtime.getURL(`export.html?id=${encodeURIComponent(exportId)}`);
+  const url = chrome.runtime.getURL(`${EXPORT_PAGE_PATH}?id=${encodeURIComponent(exportId)}`);
   return await chromeCall(chrome.tabs.create, { url });
 }
 
@@ -144,7 +146,7 @@ async function ensureContentScript(tabId) {
   } catch (error) {
     await chromeCall(chrome.scripting.executeScript, {
       target: { tabId },
-      files: ["content.js"]
+      files: [CONTENT_SCRIPT_PATH]
     });
     await tabsSendMessage(tabId, { type: "GEMINI_EXPORTER_PING" });
   }

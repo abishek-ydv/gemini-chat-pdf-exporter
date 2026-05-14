@@ -1,22 +1,22 @@
 {
   "manifest_version": 3,
-  "name": "Gemini Chat PDF Exporter",
+  "name": "Gemini Export",
   "version": "0.1.0",
-  "description": "Export the current Gemini conversation to a customizable printable PDF.",
+  "description": "Chat to PDF: export Gemini conversations to customizable printable PDFs.",
   "icons": {
-    "16": "icon-gemini-dark.png",
-    "32": "icon-gemini-dark.png",
-    "48": "icon-gemini-dark.png",
-    "128": "icon-gemini-dark.png"
+    "16": "src/icons/icon-gemini-dark.png",
+    "32": "src/icons/icon-gemini-dark.png",
+    "48": "src/icons/icon-gemini-dark.png",
+    "128": "src/icons/icon-gemini-dark.png"
   },
   "action": {
-    "default_title": "Export Gemini chat",
-    "default_popup": "popup.html",
+    "default_title": "Gemini Export",
+    "default_popup": "src/pages/popup/popup.html",
     "default_icon": {
-      "16": "icon-gemini-dark.png",
-      "32": "icon-gemini-dark.png",
-      "48": "icon-gemini-dark.png",
-      "128": "icon-gemini-dark.png"
+      "16": "src/icons/icon-gemini-dark.png",
+      "32": "src/icons/icon-gemini-dark.png",
+      "48": "src/icons/icon-gemini-dark.png",
+      "128": "src/icons/icon-gemini-dark.png"
     }
   },
   "permissions": [
@@ -38,13 +38,13 @@
         "https://bard.google.com/*"
       ],
       "js": [
-        "content.js"
+        "src/scripts/content.js"
       ],
       "run_at": "document_idle"
     }
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "src/scripts/background.js"
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline';"

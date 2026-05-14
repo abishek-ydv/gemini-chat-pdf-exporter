@@ -42,7 +42,8 @@
 }
 
 body {
-  width: 380px;
+  width: 340px;
+  max-width: 340px;
   margin: 0;
   background: var(--bg);
   color: var(--text);
@@ -62,7 +63,7 @@ body {
   padding: 4px 2px 2px;
 }
 
-.header > div {
+.header>div {
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -153,8 +154,8 @@ h1 {
   gap: 6px;
 }
 
-.field > span,
-.range-field > span {
+.field>span,
+.range-field>span {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -261,7 +262,7 @@ button:focus-visible {
   place-items: center;
   min-width: 31px;
   height: 24px;
-  border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  border: 1px solid currentColor;
   border-radius: 5px;
   font-size: 10px;
   letter-spacing: 0;
@@ -343,4 +344,35 @@ button:focus-visible {
 
 .status[data-tone="error"] {
   color: var(--danger);
+}
+
+/* Custom Scrollbar Styling */
+/* Webkit browsers (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  border-radius: 10px;
+}
+
+/* Firefox */
+* {
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+*:hover {
+  scrollbar-color: var(--accent) transparent;
 }

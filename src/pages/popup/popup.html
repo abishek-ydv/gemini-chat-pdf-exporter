@@ -3,18 +3,18 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Gemini Chat PDF Exporter</title>
+    <title>Gemini Export - Chat to PDF</title>
     <link rel="stylesheet" href="popup.css">
   </head>
   <body>
     <main class="popup-shell">
       <header class="header">
         <picture class="brand-icon">
-          <source media="(prefers-color-scheme: light)" srcset="icon-gemini-light.png">
-          <img src="icon-gemini-dark.png" alt="" width="44" height="44">
+          <source media="(prefers-color-scheme: light)" srcset="../../icons/icon-gemini-light.png">
+          <img src="../../icons/icon-gemini-dark.png" alt="" width="44" height="44">
         </picture>
         <div>
-          <p class="eyebrow">Gemini export</p>
+          <p class="eyebrow">Gemini Export</p>
           <h1>Chat to PDF</h1>
         </div>
         <span class="status-dot" aria-hidden="true"></span>
@@ -49,10 +49,11 @@
             <span>Layout</span>
             <select id="layout" name="layout">
               <option value="chat">Chat bubbles</option>
+              <option value="icon-chat">Chat with icons</option>
               <option value="document">Document</option>
-              <option value="icon-chat">Icon chat</option>
-              <option value="icon-document">Icon document</option>
+              <option value="icon-document">Document with icons</option>
               <option value="compact">Transcript</option>
+              <option value="icon-transcript">Icon transcript</option>
             </select>
           </label>
 
@@ -68,12 +69,12 @@
             <label class="field">
               <span>Theme</span>
               <select id="theme" name="theme">
+                <option value="ink">Ink</option>
+                <option value="clean">Clean</option>
+                <option value="warm">Warm</option>
                 <option value="dark">Dark</option>
                 <option value="midnight">Midnight</option>
                 <option value="system">System</option>
-                <option value="clean">Clean</option>
-                <option value="ink">Ink</option>
-                <option value="warm">Warm</option>
               </select>
             </label>
 
@@ -88,8 +89,8 @@
           </div>
 
           <label class="range-field">
-            <span>Text size <output id="fontSizeValue" for="fontSize">15px</output></span>
-            <input id="fontSize" name="fontSize" type="range" min="12" max="20" value="15">
+            <span>Text size <output id="fontSizeValue" for="fontSize">14px</output></span>
+            <input id="fontSize" name="fontSize" type="range" min="12" max="20" value="14">
           </label>
         </fieldset>
 

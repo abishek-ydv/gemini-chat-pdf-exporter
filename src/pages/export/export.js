@@ -1,13 +1,18 @@
 const STYLE_KEY = "geminiExporterPrintStyle";
-const THEME_DEFAULT_VERSION = 1;
+const THEME_DEFAULT_VERSION = 2;
+const LAYOUT_DEFAULT_VERSION = 1;
+const APPEARANCE_DEFAULT_VERSION = 1;
+const GEMINI_AVATAR_PATH = "src/icons/gemini-avatar.svg";
 const DEFAULT_PRINT_STYLE = {
-  layout: "chat",
+  layout: "icon-transcript",
   flowMode: "compact",
-  theme: "dark",
-  fontSize: 15,
-  printMargin: 14,
+  theme: "ink",
+  fontSize: 14,
+  printMargin: 10,
   pageSize: "A4",
-  themeDefaultVersion: THEME_DEFAULT_VERSION
+  themeDefaultVersion: THEME_DEFAULT_VERSION,
+  layoutDefaultVersion: LAYOUT_DEFAULT_VERSION,
+  appearanceDefaultVersion: APPEARANCE_DEFAULT_VERSION
 };
 
 const printButton = document.getElementById("printButton");
@@ -19,6 +24,7 @@ const styleMargin = document.getElementById("styleMargin");
 const styleMarginValue = document.getElementById("styleMarginValue");
 
 let currentPayload = null;
+let customSelectsInitialized = false;
 
 printButton.addEventListener("click", () => window.print());
 resetButton.addEventListener("click", resetPrintSettings);
@@ -33,9 +39,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!payload) throw new Error("Export data was not found. Please create the export again from the Gemini tab.");
 
     const savedStyle = stored[STYLE_KEY] || {};
+    let shouldPersistStyle = false;
+
     if (savedStyle.themeDefaultVersion !== THEME_DEFAULT_VERSION) {
-      savedStyle.theme = "dark";
+      savedStyle.theme = DEFAULT_PRINT_STYLE.theme;
       savedStyle.themeDefaultVersion = THEME_DEFAULT_VERSION;
+      shouldPersistStyle = true;
+    }
+
+    if (savedStyle.layoutDefaultVersion !== LAYOUT_DEFAULT_VERSION) {
+      savedStyle.layout = DEFAULT_PRINT_STYLE.layout;
+      savedStyle.layoutDefaultVersion = LAYOUT_DEFAULT_VERSION;
+      shouldPersistStyle = true;
+    }
+
+    if (savedStyle.appearanceDefaultVersion !== APPEARANCE_DEFAULT_VERSION) {
+      if (savedStyle.fontSize == null || Number(savedStyle.fontSize) === 15) {
+        savedStyle.fontSize = DEFAULT_PRINT_STYLE.fontSize;
+      }
+      if (savedStyle.printMargin == null || Number(savedStyle.printMargin) === 14) {
+        savedStyle.printMargin = DEFAULT_PRINT_STYLE.printMargin;
+      }
+      savedStyle.appearanceDefaultVersion = APPEARANCE_DEFAULT_VERSION;
+      shouldPersistStyle = true;
+    }
+
+    if (shouldPersistStyle) {
       await storageSet({ [STYLE_KEY]: savedStyle });
     }
     currentPayload = {
@@ -43,6 +72,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       options: normalizeOptions({ ...payload.options, ...savedStyle })
     };
 
+    enhanceStyleSelects();
     bindStyleControls();
     syncStyleControls(currentPayload.options);
     renderExport(currentPayload);
@@ -107,11 +137,148 @@ function syncStyleControls(options) {
   styleForm.elements.printMargin.value = String(options.printMargin);
   styleForm.elements.pageSize.value = options.pageSize;
   syncStyleLabels(options);
+  syncCustomSelects();
 }
 
 function syncStyleLabels(options) {
   styleFontSizeValue.value = `${options.fontSize}px`;
   styleMarginValue.value = `${options.printMargin}mm`;
+}
+
+function enhanceStyleSelects() {
+  if (customSelectsInitialized) return;
+  customSelectsInitialized = true;
+
+  for (const select of Array.from(styleForm.querySelectorAll("select"))) {
+    select.classList.add("native-select");
+
+    const control = document.createElement("div");
+    control.className = "custom-select";
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "custom-select-button";
+    button.setAttribute("aria-haspopup", "listbox");
+    button.setAttribute("aria-expanded", "false");
+
+    const value = document.createElement("span");
+    value.className = "custom-select-value";
+
+    const arrow = document.createElement("span");
+    arrow.className = "custom-select-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+
+    const menu = document.createElement("div");
+    menu.id = `${select.id || select.name}Menu`;
+    menu.className = "custom-select-menu";
+    menu.setAttribute("role", "listbox");
+    menu.hidden = true;
+    button.setAttribute("aria-controls", menu.id);
+
+    for (const option of Array.from(select.options)) {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "custom-select-option";
+      item.dataset.value = option.value;
+      item.textContent = option.textContent;
+      item.setAttribute("role", "option");
+      item.addEventListener("click", (event) => {
+        event.preventDefault();
+        select.value = option.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        closeCustomSelect(control);
+        syncCustomSelect(control);
+        button.focus();
+      });
+      menu.appendChild(item);
+    }
+
+    button.append(value, arrow);
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const wasOpen = control.classList.contains("is-open");
+      closeAllCustomSelects();
+      if (!wasOpen) openCustomSelect(control);
+    });
+
+    button.addEventListener("keydown", (event) => handleCustomSelectKeydown(event, control, select));
+    select.addEventListener("change", () => syncCustomSelect(control));
+
+    control.append(button, menu);
+    select.after(control);
+    syncCustomSelect(control);
+  }
+
+  document.addEventListener("click", closeAllCustomSelects);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeAllCustomSelects();
+  });
+}
+
+function handleCustomSelectKeydown(event, control, select) {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    if (control.classList.contains("is-open")) closeCustomSelect(control);
+    else {
+      closeAllCustomSelects();
+      openCustomSelect(control);
+    }
+    return;
+  }
+
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+
+  event.preventDefault();
+  const direction = event.key === "ArrowDown" ? 1 : -1;
+  const count = select.options.length;
+  const nextIndex = (select.selectedIndex + direction + count) % count;
+  select.selectedIndex = nextIndex;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+  openCustomSelect(control);
+}
+
+function openCustomSelect(control) {
+  const button = control.querySelector(".custom-select-button");
+  const menu = control.querySelector(".custom-select-menu");
+  control.classList.add("is-open");
+  button?.setAttribute("aria-expanded", "true");
+  if (menu) menu.hidden = false;
+  control.querySelector(".custom-select-option.is-selected")?.scrollIntoView({ block: "nearest" });
+}
+
+function closeCustomSelect(control) {
+  const button = control.querySelector(".custom-select-button");
+  const menu = control.querySelector(".custom-select-menu");
+  control.classList.remove("is-open");
+  button?.setAttribute("aria-expanded", "false");
+  if (menu) menu.hidden = true;
+}
+
+function closeAllCustomSelects() {
+  for (const control of Array.from(styleForm.querySelectorAll(".custom-select"))) {
+    closeCustomSelect(control);
+  }
+}
+
+function syncCustomSelects() {
+  for (const control of Array.from(styleForm.querySelectorAll(".custom-select"))) {
+    syncCustomSelect(control);
+  }
+}
+
+function syncCustomSelect(control) {
+  const select = control.previousElementSibling;
+  const selected = select?.options[select.selectedIndex];
+  const value = control.querySelector(".custom-select-value");
+  if (value) value.textContent = selected?.textContent || "";
+
+  for (const option of Array.from(control.querySelectorAll(".custom-select-option"))) {
+    const isSelected = option.dataset.value === select?.value;
+    option.classList.toggle("is-selected", isSelected);
+    option.setAttribute("aria-selected", String(isSelected));
+  }
 }
 
 function pickStyleOptions(options) {
@@ -122,22 +289,24 @@ function pickStyleOptions(options) {
     fontSize: options.fontSize,
     printMargin: options.printMargin,
     pageSize: options.pageSize,
-    themeDefaultVersion: THEME_DEFAULT_VERSION
+    themeDefaultVersion: THEME_DEFAULT_VERSION,
+    layoutDefaultVersion: LAYOUT_DEFAULT_VERSION,
+    appearanceDefaultVersion: APPEARANCE_DEFAULT_VERSION
   };
 }
 
 function normalizeOptions(options) {
-  const validLayouts = ["chat", "document", "compact", "icon-chat", "icon-document"];
+  const validLayouts = ["chat", "document", "compact", "icon-chat", "icon-document", "icon-transcript"];
   const validPageSizes = ["A4", "Letter", "Single"];
 
   return {
     ...options,
-    layout: validLayouts.includes(options.layout) ? options.layout : "chat",
+    layout: validLayouts.includes(options.layout) ? options.layout : DEFAULT_PRINT_STYLE.layout,
     flowMode: ["compact", "readable"].includes(options.flowMode) ? options.flowMode : "compact",
-    theme: ["system", "clean", "ink", "warm", "dark", "midnight"].includes(options.theme) ? options.theme : "dark",
+    theme: ["system", "clean", "ink", "warm", "dark", "midnight"].includes(options.theme) ? options.theme : DEFAULT_PRINT_STYLE.theme,
     pageSize: validPageSizes.includes(options.pageSize) ? options.pageSize : "A4",
-    fontSize: clamp(Number(options.fontSize) || 15, 11, 20),
-    printMargin: clamp(Number(options.printMargin) || 14, 10, 24)
+    fontSize: clamp(Number(options.fontSize) || DEFAULT_PRINT_STYLE.fontSize, 11, 20),
+    printMargin: normalizePrintMargin(options.printMargin)
   };
 }
 
@@ -149,10 +318,10 @@ function renderExport(payload) {
     "sheet",
     `layout-${safeToken(options.layout, "chat")}`,
     `flow-${safeToken(options.flowMode || "compact", "compact")}`,
-    `theme-${safeToken(options.theme, "dark")}`
+    `theme-${safeToken(options.theme, DEFAULT_PRINT_STYLE.theme)}`
   ].join(" ");
 
-  document.documentElement.style.setProperty("--export-font-size", `${Number(options.fontSize) || 15}px`);
+  document.documentElement.style.setProperty("--export-font-size", `${Number(options.fontSize) || DEFAULT_PRINT_STYLE.fontSize}px`);
 
   if (options.showMeta) {
     sheet.appendChild(renderHeader(conversation));
@@ -174,13 +343,13 @@ function renderExport(payload) {
 
   sheet.appendChild(messages);
   getExportRoot().replaceChildren(sheet);
-  document.title = `${conversation.title || "Gemini Chat"} - PDF Export`;
+  document.title = `${conversation.title || "Chat to PDF"} - Gemini Export`;
 }
 
 function applyThemeClass(theme) {
   const classes = ["theme-system", "theme-clean", "theme-ink", "theme-warm", "theme-dark", "theme-midnight"];
   document.body.classList.remove(...classes);
-  document.body.classList.add(`theme-${safeToken(theme || "dark", "dark")}`);
+  document.body.classList.add(`theme-${safeToken(theme || DEFAULT_PRINT_STYLE.theme, DEFAULT_PRINT_STYLE.theme)}`);
 }
 
 function renderHeader(conversation) {
@@ -277,7 +446,7 @@ function normalizeLabelText(text) {
 }
 
 function usesIconIdentity(layout) {
-  return layout === "icon-chat" || layout === "icon-document";
+  return layout === "icon-chat" || layout === "icon-document" || layout === "icon-transcript";
 }
 
 function renderAvatar(role) {
@@ -285,7 +454,7 @@ function renderAvatar(role) {
     const avatar = document.createElement("span");
     avatar.className = "message-avatar gemini-avatar";
     const image = document.createElement("img");
-    image.src = "gemini-avatar.svg";
+    image.src = chrome.runtime.getURL(GEMINI_AVATAR_PATH);
     image.alt = "Gemini";
     image.width = 26;
     image.height = 26;
@@ -328,7 +497,7 @@ function configurePageSize(options) {
     document.head.appendChild(style);
   }
 
-  const printMargin = Number(options.printMargin) || DEFAULT_PRINT_STYLE.printMargin;
+  const printMargin = normalizePrintMargin(options.printMargin);
 
   if (options.pageSize === "Single") {
     const height = getSinglePageHeightMm(printMargin);
@@ -345,6 +514,11 @@ function getSinglePageHeightMm(printMargin) {
   const heightPx = Math.max(root.scrollHeight, document.documentElement.scrollHeight, document.body.scrollHeight);
   const heightMm = Math.ceil((heightPx / 96) * 25.4) + Number(printMargin || 0) * 2;
   return clamp(heightMm, 297, 5000);
+}
+
+function normalizePrintMargin(value) {
+  const margin = Number(value);
+  return Number.isFinite(margin) ? clamp(margin, 5, 24) : DEFAULT_PRINT_STYLE.printMargin;
 }
 
 async function waitForImages() {
